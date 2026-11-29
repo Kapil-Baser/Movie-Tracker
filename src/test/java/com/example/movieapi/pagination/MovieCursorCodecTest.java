@@ -8,11 +8,14 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.KeysetScrollPosition;
+import org.springframework.data.domain.ScrollPosition;
 import tools.jackson.databind.ObjectMapper;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.Base64;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.*;
 
@@ -115,6 +118,34 @@ class MovieCursorCodecTest {
         assertThatThrownBy(() -> movieCursorCodec.decode(null))
                 .isInstanceOf(InvalidCursorException.class)
                 .hasMessage("Invalid encoded cursor");
+    }
+
+    @Test
+    void toScrollPositionReturnsValidScrollPositionWhenGivenValidMovieCursor() {
+        LocalDateTime timestamp = LocalDateTime.of(2026, 11, 26, 13, 0, 0);
+        MovieCursor originalCursor = new MovieCursor(101L, timestamp);
+
+
+        ScrollPosition returnedScrollPosition = movieCursorCodec.toScrollPosition(originalCursor);
+
+        assertThat(returnedScrollPosition).isExactlyInstanceOf(KeysetScrollPosition.class);
+
+        KeysetScrollPosition keysetScrollPosition = (KeysetScrollPosition) returnedScrollPosition;
+
+        Map<String, Object> keys = keysetScrollPosition.getKeys();
+
+
+        assertThat(keys).contains(
+                entry("id", originalCursor.id()),
+                entry("createdAt", originalCursor.createdAt())
+        );
+
+        assertThat(keysetScrollPosition.scrollsForward())
+                .isTrue();
+
+        assertThat(keysetScrollPosition.getDirection().name())
+                .isEqualTo("FORWARD");
+
     }
 
 }
