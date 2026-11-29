@@ -2,6 +2,7 @@ package com.example.movieapi.configuration;
 
 import com.example.movieapi.exception.CustomAuthenticationFailureHandler;
 import com.example.movieapi.filters.CsrfLoggingFilter;
+import com.example.movieapi.service.CustomOidcUserService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -33,7 +34,6 @@ public class SecurityConfig {
         resolver.setAuthorizationRequestCustomizer(customizer ->
                 customizer.additionalParameters(params -> {
                     params.put("access_type", "offline");
-                    params.put("prompt", "consent"); // Force consent to ensure refresh token is sent
                 })
         );
         return resolver;
@@ -46,7 +46,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, OAuth2AuthorizationRequestResolver resolver, CustomOAuth2LoginSuccessHandler successHandler) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, OAuth2AuthorizationRequestResolver resolver, CustomOAuth2LoginSuccessHandler successHandler, CustomOidcUserService oidcUserService) throws Exception {
         return http
                 .httpBasic(Customizer.withDefaults())
                 .addFilterAfter(new CsrfLoggingFilter(), CsrfFilter.class)
@@ -62,6 +62,7 @@ public class SecurityConfig {
                         .authorizationEndpoint(auth -> auth
                                 .authorizationRequestResolver(resolver)
                         )
+                        .userInfoEndpoint(userInfo -> userInfo.oidcUserService(oidcUserService))
                         .failureHandler(authenticationFailureHandler())
 
                         .successHandler(successHandler)
