@@ -145,7 +145,26 @@ class MovieCursorCodecTest {
 
         assertThat(keysetScrollPosition.getDirection().name())
                 .isEqualTo("FORWARD");
+    }
 
+    @Test
+    void toMovieCursorReturnsValidMovieCursorWhenGivenValidKeyScrollPosition() {
+        LocalDateTime timestamp = LocalDateTime.of(2026, 11, 26, 13, 0, 0);
+
+        Map<String, Object> keys = Map.of(
+                "id", 101L,
+                "createdAt", timestamp
+        );
+
+        KeysetScrollPosition validKeyScrollPosition = (KeysetScrollPosition) ScrollPosition.forward(keys);
+
+
+        MovieCursor returnedMovieCursor = movieCursorCodec.toMovieCursor(validKeyScrollPosition);
+
+
+        assertThat(returnedMovieCursor).isNotNull();
+        assertThat(returnedMovieCursor.id()).isEqualTo(101L);
+        assertThat(returnedMovieCursor.createdAt()).isEqualTo(timestamp);
     }
 
 }
