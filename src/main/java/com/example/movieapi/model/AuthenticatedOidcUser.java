@@ -8,7 +8,7 @@ import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 
 import java.util.Collection;
 
-public class AuthenticatedOidcUser extends DefaultOidcUser {
+public class AuthenticatedOidcUser extends DefaultOidcUser implements AppUserPrincipal {
 
     private final AppUser user;
 
@@ -20,6 +20,7 @@ public class AuthenticatedOidcUser extends DefaultOidcUser {
         this.user = user;
     }
 
+    @Override
     public AppUser getUser() {
         return user;
     }
