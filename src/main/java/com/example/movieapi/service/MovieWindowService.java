@@ -3,6 +3,7 @@ package com.example.movieapi.service;
 import com.example.movieapi.dto.MovieDto;
 import com.example.movieapi.dto.MovieViewDto;
 import com.example.movieapi.dto.MovieWindowView;
+import com.example.movieapi.entity.AppUser;
 import com.example.movieapi.entity.CollectionType;
 import com.example.movieapi.model.AuthenticatedUser;
 import com.example.movieapi.pagination.MovieCursor;
@@ -28,9 +29,9 @@ public class MovieWindowService {
         this.cursorCodec = cursorCodec;
     }
 
-    public MovieWindowView prepareView(AuthenticatedUser authenticatedUser,
-                                                  CollectionType collectionType,
-                                                  String cursor) {
+    public MovieWindowView prepareView(AppUser user,
+                                       CollectionType collectionType,
+                                       String cursor) {
 
         ScrollPosition scrollPosition =  resolvePosition(cursor);
 
@@ -38,7 +39,7 @@ public class MovieWindowService {
 
         String nextCursor = generateNextCursor(moviesWindow);
 
-        List<MovieViewDto> movieViewDtos = viewAssembler.buildMovieView(authenticatedUser, moviesWindow.getContent());
+        List<MovieViewDto> movieViewDtos = viewAssembler.buildMovieView(user, moviesWindow.getContent());
         return new MovieWindowView(movieViewDtos, moviesWindow.hasNext(), nextCursor);
     }
 
