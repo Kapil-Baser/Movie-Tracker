@@ -44,7 +44,7 @@ public class HomeController {
     @GetMapping
     public String nowPlaying(@AuthenticationPrincipal AuthenticatedUser authenticatedUser,
                                    Model model) {
-        MovieWindowView windowView = movieWindowService.prepareView(authenticatedUser, CollectionType.NOW_PLAYING, null);
+        MovieWindowView windowView = movieWindowService.prepareView(authenticatedUser.getUser(), CollectionType.NOW_PLAYING, null);
         model.addAttribute(PAGED_MOVIES, windowView);
 
         return "now-playing";
@@ -55,7 +55,7 @@ public class HomeController {
     public String nowPlayingNextPage(@RequestParam String cursor,
                                      @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
                                      Model model) {
-        MovieWindowView windowView = movieWindowService.prepareView(authenticatedUser, CollectionType.NOW_PLAYING, cursor);
+        MovieWindowView windowView = movieWindowService.prepareView(authenticatedUser.getUser(), CollectionType.NOW_PLAYING, cursor);
         model.addAttribute(PAGED_MOVIES, windowView);
 
         return "fragments/page :: nowPlayingPage";
@@ -64,7 +64,7 @@ public class HomeController {
     @GetMapping("/upcoming")
     public String upcoming(@AuthenticationPrincipal AuthenticatedUser authenticatedUser,
                            Model model) {
-        MovieWindowView windowView = movieWindowService.prepareView(authenticatedUser, CollectionType.UPCOMING, null);
+        MovieWindowView windowView = movieWindowService.prepareView(authenticatedUser.getUser(), CollectionType.UPCOMING, null);
         model.addAttribute(PAGED_MOVIES, windowView);
         return "upcoming";
     }
@@ -74,7 +74,7 @@ public class HomeController {
     public String upcomingNextPage(@RequestParam String cursor,
                                    @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
                                    Model model) {
-        MovieWindowView windowView = movieWindowService.prepareView(authenticatedUser, CollectionType.UPCOMING, cursor);
+        MovieWindowView windowView = movieWindowService.prepareView(authenticatedUser.getUser(), CollectionType.UPCOMING, cursor);
         model.addAttribute(PAGED_MOVIES, windowView);
         return "fragments/page :: upcomingPage";
     }
@@ -109,7 +109,7 @@ public class HomeController {
 
     private SearchResultView prepareSearchResultsView(AuthenticatedUser authenticatedUser, String keyword, int pageNumber) {
         Slice<MovieDto> searchResults = movieService.searchMovies(keyword, pageNumber);
-        List<MovieViewDto> viewDtos = viewAssemblerService.buildMovieView(authenticatedUser, searchResults.getContent());
+        List<MovieViewDto> viewDtos = viewAssemblerService.buildMovieView(authenticatedUser.getUser(), searchResults.getContent());
         return new  SearchResultView(viewDtos, searchResults.hasNext(), searchResults.getNumber() + 1);
     }
 }
