@@ -44,7 +44,8 @@ public class HomeController {
     @GetMapping
     public String nowPlaying(@AuthenticationPrincipal AuthenticatedUser authenticatedUser,
                                    Model model) {
-        MovieWindowView windowView = movieWindowService.prepareView(authenticatedUser.getUser(), CollectionType.NOW_PLAYING, null);
+        AppUser user = authenticatedUser != null ? authenticatedUser.getUser() : null;
+        MovieWindowView windowView = movieWindowService.prepareView(user, CollectionType.NOW_PLAYING, null);
         model.addAttribute(PAGED_MOVIES, windowView);
 
         return "now-playing";
@@ -55,7 +56,8 @@ public class HomeController {
     public String nowPlayingNextPage(@RequestParam String cursor,
                                      @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
                                      Model model) {
-        MovieWindowView windowView = movieWindowService.prepareView(authenticatedUser.getUser(), CollectionType.NOW_PLAYING, cursor);
+        AppUser user = authenticatedUser != null ? authenticatedUser.getUser() : null;
+        MovieWindowView windowView = movieWindowService.prepareView(user, CollectionType.NOW_PLAYING, cursor);
         model.addAttribute(PAGED_MOVIES, windowView);
 
         return "fragments/page :: nowPlayingPage";
@@ -64,7 +66,8 @@ public class HomeController {
     @GetMapping("/upcoming")
     public String upcoming(@AuthenticationPrincipal AuthenticatedUser authenticatedUser,
                            Model model) {
-        MovieWindowView windowView = movieWindowService.prepareView(authenticatedUser.getUser(), CollectionType.UPCOMING, null);
+        AppUser user = authenticatedUser != null ? authenticatedUser.getUser() : null;
+        MovieWindowView windowView = movieWindowService.prepareView(user, CollectionType.UPCOMING, null);
         model.addAttribute(PAGED_MOVIES, windowView);
         return "upcoming";
     }
@@ -74,7 +77,8 @@ public class HomeController {
     public String upcomingNextPage(@RequestParam String cursor,
                                    @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
                                    Model model) {
-        MovieWindowView windowView = movieWindowService.prepareView(authenticatedUser.getUser(), CollectionType.UPCOMING, cursor);
+        AppUser user = authenticatedUser != null ? authenticatedUser.getUser() : null;
+        MovieWindowView windowView = movieWindowService.prepareView(user, CollectionType.UPCOMING, cursor);
         model.addAttribute(PAGED_MOVIES, windowView);
         return "fragments/page :: upcomingPage";
     }
