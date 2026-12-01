@@ -5,7 +5,6 @@ import com.example.movieapi.dto.MovieViewDto;
 import com.example.movieapi.dto.MovieWindowView;
 import com.example.movieapi.entity.AppUser;
 import com.example.movieapi.entity.CollectionType;
-import com.example.movieapi.model.AuthenticatedUser;
 import com.example.movieapi.pagination.MovieCursor;
 import com.example.movieapi.pagination.MovieCursorCodec;
 import org.springframework.beans.factory.annotation.Autowired;
