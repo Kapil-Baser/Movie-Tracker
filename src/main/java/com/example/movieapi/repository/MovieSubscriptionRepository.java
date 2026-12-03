@@ -15,8 +15,8 @@ import java.util.Optional;
 public interface MovieSubscriptionRepository extends JpaRepository<MovieSubscription, Long> {
     List<MovieSubscription> findAllByUser(AppUser user);
 
-    @Query("SELECT ms.movie FROM MovieSubscription ms WHERE ms.user = :user")
-    List<Movie> findAllSubscribedMoviesByUser(@Param("user") AppUser user);
+    @Query("SELECT ms.movie FROM MovieSubscription ms WHERE ms.user.id = :userId")
+    List<Movie> findAllSubscribedMoviesByUser(@Param("userId") Long userId);
 
     Optional<MovieSubscription> findByUserAndMovie(AppUser user, Movie movie);
 
