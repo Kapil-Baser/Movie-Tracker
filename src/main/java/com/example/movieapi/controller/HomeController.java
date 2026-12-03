@@ -1,18 +1,15 @@
 package com.example.movieapi.controller;
 
 import com.example.movieapi.dto.*;
-import com.example.movieapi.entity.AppUser;
 import com.example.movieapi.entity.CollectionType;
-import com.example.movieapi.model.AuthenticatedUser;
+import com.example.movieapi.model.CurrentUserId;
 import com.example.movieapi.service.*;
 import io.github.wimdeblauwe.htmx.spring.boot.mvc.HxRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Slice;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
@@ -32,20 +29,10 @@ public class HomeController {
         this.viewAssemblerService = viewAssemblerService;
     }
 
-    @ModelAttribute
-    public void addUserNameToModel(@AuthenticationPrincipal AuthenticatedUser authenticatedUser, Model model) {
-
-        if (authenticatedUser != null) {
-            AppUser user = authenticatedUser.getUser();
-            model.addAttribute("username", user.getUsername());
-        }
-    }
-
     @GetMapping
-    public String nowPlaying(@AuthenticationPrincipal AuthenticatedUser authenticatedUser,
-                                   Model model) {
-        AppUser user = authenticatedUser != null ? authenticatedUser.getUser() : null;
-        MovieWindowView windowView = movieWindowService.prepareView(user, CollectionType.NOW_PLAYING, null);
+    public String nowPlaying(@CurrentUserId Long userId,
+                             Model model) {
+        MovieWindowView windowView = movieWindowService.prepareView(userId, CollectionType.NOW_PLAYING, null);
         model.addAttribute(PAGED_MOVIES, windowView);
 
         return "now-playing";
@@ -54,20 +41,18 @@ public class HomeController {
     @HxRequest
     @GetMapping
     public String nowPlayingNextPage(@RequestParam String cursor,
-                                     @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
+                                     @CurrentUserId Long userId,
                                      Model model) {
-        AppUser user = authenticatedUser != null ? authenticatedUser.getUser() : null;
-        MovieWindowView windowView = movieWindowService.prepareView(user, CollectionType.NOW_PLAYING, cursor);
+        MovieWindowView windowView = movieWindowService.prepareView(userId, CollectionType.NOW_PLAYING, cursor);
         model.addAttribute(PAGED_MOVIES, windowView);
 
         return "fragments/page :: nowPlayingPage";
     }
 
     @GetMapping("/upcoming")
-    public String upcoming(@AuthenticationPrincipal AuthenticatedUser authenticatedUser,
+    public String upcoming(@CurrentUserId Long userId,
                            Model model) {
-        AppUser user = authenticatedUser != null ? authenticatedUser.getUser() : null;
-        MovieWindowView windowView = movieWindowService.prepareView(user, CollectionType.UPCOMING, null);
+        MovieWindowView windowView = movieWindowService.prepareView(userId, CollectionType.UPCOMING, null);
         model.addAttribute(PAGED_MOVIES, windowView);
         return "upcoming";
     }
@@ -75,10 +60,9 @@ public class HomeController {
     @HxRequest
     @GetMapping("/upcoming")
     public String upcomingNextPage(@RequestParam String cursor,
-                                   @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
+                                   @CurrentUserId Long userId,
                                    Model model) {
-        AppUser user = authenticatedUser != null ? authenticatedUser.getUser() : null;
-        MovieWindowView windowView = movieWindowService.prepareView(user, CollectionType.UPCOMING, cursor);
+        MovieWindowView windowView = movieWindowService.prepareView(userId, CollectionType.UPCOMING, cursor);
         model.addAttribute(PAGED_MOVIES, windowView);
         return "fragments/page :: upcomingPage";
     }
@@ -86,8 +70,8 @@ public class HomeController {
     @GetMapping("/search")
     public String searchMovieByName(@RequestParam(value = "keyword", required = false) String keyword,
                                     Model model,
-                                    @AuthenticationPrincipal AuthenticatedUser authenticatedUser) {
-        SearchResultView searchResultView = prepareSearchResultsView(authenticatedUser, keyword, 0);
+                                    @CurrentUserId Long userId) {
+        SearchResultView searchResultView = prepareSearchResultsView(userId, keyword, 0);
         model.addAttribute("searchResults", searchResultView);
         model.addAttribute("keyword", keyword);
         return "search-results";
@@ -96,8 +80,9 @@ public class HomeController {
     @GetMapping("/search/next")
     public String searchResultsNextPage(@RequestParam(value = "pageNumber", defaultValue = "1") int pageNumber,
                                         @RequestParam(value = "keyword")  String keyword,
-                                        Model model, @AuthenticationPrincipal AuthenticatedUser authenticatedUser) {
-        SearchResultView searchResultView = prepareSearchResultsView(authenticatedUser, keyword, pageNumber);
+                                        Model model,
+                                        @CurrentUserId Long userId) {
+        SearchResultView searchResultView = prepareSearchResultsView(userId, keyword, pageNumber);
         model.addAttribute("searchResults", searchResultView);
         model.addAttribute("keyword", keyword);
         return "fragments/search-results :: search-results-card";
@@ -111,9 +96,9 @@ public class HomeController {
         return "fragments/search-results :: search-suggestions";
     }
 
-    private SearchResultView prepareSearchResultsView(AuthenticatedUser authenticatedUser, String keyword, int pageNumber) {
+    private SearchResultView prepareSearchResultsView(Long userId, String keyword, int pageNumber) {
         Slice<MovieDto> searchResults = movieService.searchMovies(keyword, pageNumber);
-        List<MovieViewDto> viewDtos = viewAssemblerService.buildMovieView(authenticatedUser.getUser(), searchResults.getContent());
+        List<MovieViewDto> viewDtos = viewAssemblerService.buildMovieView(userId, searchResults.getContent());
         return new  SearchResultView(viewDtos, searchResults.hasNext(), searchResults.getNumber() + 1);
     }
 }
