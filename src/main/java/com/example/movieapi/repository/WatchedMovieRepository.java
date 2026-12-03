@@ -17,12 +17,8 @@ public interface WatchedMovieRepository extends JpaRepository<WatchedMovie, Long
 
     List<WatchedMovie> findByUserOrderByWatchedAtDesc(AppUser user);
 
-    List<WatchedMovie> findAllByUser(AppUser user);
-
-    @Query("SELECT wm.movie FROM WatchedMovie wm WHERE wm.user = :user")
-    List<Movie> findAllWatchedMoviesByUser(@Param("user") AppUser user);
-
-    List<WatchedMovie> findByUserAndWatchedAtBetween(AppUser user, LocalDateTime start, LocalDateTime end);
+    @Query("SELECT wm.movie FROM WatchedMovie wm WHERE wm.user.id = :userId")
+    List<Movie> findAllWatchedMoviesByUser(@Param("userId") Long userId);
 
     Optional<WatchedMovie> findByUserAndMovie(AppUser user, Movie movie);
 
