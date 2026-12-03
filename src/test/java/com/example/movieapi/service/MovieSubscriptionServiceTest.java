@@ -119,9 +119,9 @@ class MovieSubscriptionServiceTest {
 
     @Test
     void getSubscribedMovieIds_shouldReturnEmptySet_whenUserHasNoSubscriptions() {
-        when(movieSubscriptionRepository.findAllSubscribedMoviesByUser(appUser)).thenReturn(Collections.emptyList());
+        when(movieSubscriptionRepository.findAllSubscribedMoviesByUser(appUser.getId())).thenReturn(Collections.emptyList());
 
-        Set<Long> result = movieSubscriptionService.getSubscribedMovieIds(appUser);
+        Set<Long> result = movieSubscriptionService.getSubscribedMovieIds(appUser.getId());
 
         assertThat(result).isEmpty();
     }
@@ -134,19 +134,19 @@ class MovieSubscriptionServiceTest {
         movie2.setId(2L);
         Movie movie3 = new Movie();
         movie3.setId(3L);
-        when(movieSubscriptionRepository.findAllSubscribedMoviesByUser(appUser)).thenReturn(List.of(movie1, movie2, movie3));
+        when(movieSubscriptionRepository.findAllSubscribedMoviesByUser(appUser.getId())).thenReturn(List.of(movie1, movie2, movie3));
 
-        Set<Long> result = movieSubscriptionService.getSubscribedMovieIds(appUser);
+        Set<Long> result = movieSubscriptionService.getSubscribedMovieIds(appUser.getId());
 
         assertThat(result).containsExactlyInAnyOrder(1L, 2L, 3L);
     }
 
     @Test
     void getSubscribedMovieIds_shouldCallRepositoryWithCorrectUser() {
-        when(movieSubscriptionRepository.findAllSubscribedMoviesByUser(appUser)).thenReturn(Collections.emptyList());
+        when(movieSubscriptionRepository.findAllSubscribedMoviesByUser(appUser.getId())).thenReturn(Collections.emptyList());
 
-        movieSubscriptionService.getSubscribedMovieIds(appUser);
+        movieSubscriptionService.getSubscribedMovieIds(appUser.getId());
 
-        verify(movieSubscriptionRepository).findAllSubscribedMoviesByUser(appUser);
+        verify(movieSubscriptionRepository).findAllSubscribedMoviesByUser(appUser.getId());
     }
 }
