@@ -40,6 +40,11 @@ A Spring Boot application to track movies, keep a watch history, make a movie co
 - PostgreSQL Full-Text Search (tsvector/tsquery)
 - Flyway
 
+### Testing
+- Testcontainers
+- JUnit 5
+- Mockito
+
 ### Build & Tools
 - Maven
 - Git

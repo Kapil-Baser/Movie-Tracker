@@ -28,14 +28,13 @@ public class MovieViewAssemblerService {
         this.watchedMovieService = watchedMovieService;
     }
 
-    public List<MovieViewDto> buildMovieView(AuthenticatedUser authenticatedUser, List<MovieDto> dtoList) {
+    public List<MovieViewDto> buildMovieView(AppUser user, List<MovieDto> dtoList) {
         Set<Long> favoritedMovieIds = Set.of();
         Set<Long> subscribedMovieIds = Set.of();
         Set<Long> watchListedMovieIds = Set.of();
         Set<Long> watchedMovieIds = Set.of();
 
-        if (authenticatedUser != null) {
-            AppUser user = authenticatedUser.getUser();
+        if (user != null) {
             favoritedMovieIds = collectionService.getFavoritedMovieIds(user);
             subscribedMovieIds = subscriptionService.getSubscribedMovieIds(user);
             watchListedMovieIds = collectionService.getWatchListedMovieIds(user);
