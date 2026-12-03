@@ -45,6 +45,7 @@ class MovieWindowServiceTest {
     @Test
     void prepareViewUsesInitialKeysetPositionWhenCursorIsNull() {
         AppUser user = new AppUser();
+        user.setId(1L);
 
         MovieDto movieDtoOne = MovieDto.builder().id(101L).title("Resident Evil").build();
         MovieDto movieDtoTwo = MovieDto.builder().id(102L).title("Bladerunner 2099").build();
@@ -80,9 +81,9 @@ class MovieWindowServiceTest {
 
         List<MovieViewDto> viewDtos = List.of(viewDtoOne, viewDtoTwo);
 
-        when(viewAssemblerService.buildMovieView(user, movies)).thenReturn(viewDtos);
+        when(viewAssemblerService.buildMovieView(user.getId(), movies)).thenReturn(viewDtos);
 
-        MovieWindowView windowView = movieWindowService.prepareView(user, CollectionType.NOW_PLAYING, null);
+        MovieWindowView windowView = movieWindowService.prepareView(user.getId(), CollectionType.NOW_PLAYING, null);
 
         assertThat(windowView).isNotNull();
         assertThat(windowView.movies()).containsExactlyElementsOf(viewDtos);
@@ -118,6 +119,7 @@ class MovieWindowServiceTest {
         when(cursorCodec.toScrollPosition(movieCursor)).thenReturn(scrollPosition);
 
         AppUser user = new AppUser();
+        user.setId(1L);
 
         MovieDto movieDtoOne = MovieDto.builder().id(101L).title("Resident Evil").build();
         MovieDto movieDtoTwo = MovieDto.builder().id(105L).title("Bladerunner 2099").build();
@@ -153,9 +155,9 @@ class MovieWindowServiceTest {
 
         List<MovieViewDto> viewDtos = List.of(viewDtoOne, viewDtoTwo);
 
-        when(viewAssemblerService.buildMovieView(user, movies)).thenReturn(viewDtos);
+        when(viewAssemblerService.buildMovieView(user.getId(), movies)).thenReturn(viewDtos);
 
-        MovieWindowView windowView = movieWindowService.prepareView(user, CollectionType.NOW_PLAYING, encodedCursor);
+        MovieWindowView windowView = movieWindowService.prepareView(user.getId(), CollectionType.NOW_PLAYING, encodedCursor);
 
         assertThat(windowView).isNotNull();
         assertThat(windowView.movies()).containsExactlyElementsOf(viewDtos);
