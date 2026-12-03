@@ -40,6 +40,7 @@ class WatchedMovieServiceTest {
     @BeforeEach
     void setUp() {
         user = new AppUser();
+        user.setId(1L);
         authenticatedUser = new AuthenticatedUser(user);
     }
 
@@ -197,9 +198,9 @@ class WatchedMovieServiceTest {
     @Test
     void getWatchedMoviesIds_shouldReturnEmptySet_whenNoneWatched() {
 
-        when(watchedMovieRepository.findAllWatchedMoviesByUser(user)).thenReturn(new ArrayList<>());
+        when(watchedMovieRepository.findAllWatchedMoviesByUser(user.getId())).thenReturn(new ArrayList<>());
 
-        Set<Long> watchedMoviesIds = watchedMovieService.getWatchedMoviesIds(user);
+        Set<Long> watchedMoviesIds = watchedMovieService.getWatchedMoviesIds(user.getId());
 
         assertThat(watchedMoviesIds).isEmpty();
     }
@@ -212,9 +213,9 @@ class WatchedMovieServiceTest {
         Movie  movie2 = new Movie();
         movie2.setId(2L);
 
-        when(watchedMovieRepository.findAllWatchedMoviesByUser(user)).thenReturn(List.of(movie, movie2));
+        when(watchedMovieRepository.findAllWatchedMoviesByUser(user.getId())).thenReturn(List.of(movie, movie2));
 
-        Set<Long> watchedMoviesIds = watchedMovieService.getWatchedMoviesIds(user);
+        Set<Long> watchedMoviesIds = watchedMovieService.getWatchedMoviesIds(user.getId());
 
         assertThat(watchedMoviesIds).hasSize(2).containsExactlyInAnyOrder(1L, 2L);
     }
