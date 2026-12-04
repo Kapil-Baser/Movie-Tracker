@@ -6,6 +6,7 @@ import com.example.movieapi.entity.AppUser;
 import com.example.movieapi.entity.Movie;
 import com.example.movieapi.entity.WatchedMovie;
 import com.example.movieapi.model.AuthenticatedUser;
+import com.example.movieapi.repository.UserRepository;
 import com.example.movieapi.repository.WatchedMovieRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,6 +35,8 @@ class WatchedMovieServiceTest {
     WatchedMovieRepository watchedMovieRepository;
     @Mock
     MovieService movieService;
+    @Mock
+    UserRepository userRepository;
     @InjectMocks
     WatchedMovieService watchedMovieService;
 
@@ -50,11 +53,13 @@ class WatchedMovieServiceTest {
         Movie movie = new Movie();
         movie.setId(movieId);
 
+        when(userRepository.getReferenceById(user.getId())).thenReturn(user);
+
         when(movieService.getMovieById(movieId)).thenReturn(movie);
 
         when(watchedMovieRepository.findByUserAndMovie(user, movie)).thenReturn(Optional.empty());
 
-        boolean result = watchedMovieService.toggleWatched(authenticatedUser, movieId);
+        boolean result = watchedMovieService.toggleWatched(user.getId(), movieId);
 
         assertThat(result).isTrue();
 
@@ -84,9 +89,11 @@ class WatchedMovieServiceTest {
 
         when(movieService.getMovieById(movieId)).thenReturn(movie);
 
+        when(userRepository.getReferenceById(user.getId())).thenReturn(user);
+
         when(watchedMovieRepository.findByUserAndMovie(user, movie)).thenReturn(Optional.of(watchedMovie));
 
-        boolean result = watchedMovieService.toggleWatched(authenticatedUser, movieId);
+        boolean result = watchedMovieService.toggleWatched(user.getId(), movieId);
 
         assertThat(result).isFalse();
         verify(watchedMovieRepository).delete(watchedMovie);
@@ -98,7 +105,7 @@ class WatchedMovieServiceTest {
 
         when(movieService.getMovieById(anyLong())).thenThrow(RuntimeException.class);
 
-        assertThatThrownBy(() -> watchedMovieService.toggleWatched(authenticatedUser, 1L)).isInstanceOf(RuntimeException.class);
+        assertThatThrownBy(() -> watchedMovieService.toggleWatched(20L, 1L)).isInstanceOf(RuntimeException.class);
 
         verifyNoInteractions(watchedMovieRepository);
     }
@@ -224,7 +231,9 @@ class WatchedMovieServiceTest {
     void markAsUnwatched_shouldCallRepositoryDelete() {
         Long movieId = 1L;
 
-        watchedMovieService.markAsUnwatched(user, movieId);
+        when(userRepository.getReferenceById(user.getId())).thenReturn(user);
+
+        watchedMovieService.markAsUnwatched(user.getId(), movieId);
 
         verify(watchedMovieRepository).deleteByUserAndMovieId(user, movieId);
     }
@@ -233,7 +242,9 @@ class WatchedMovieServiceTest {
     void getWatchedMoviesCount_shouldCallRepositoryWithCorrectDateRange() {
         LocalDate watchedAtDate =  LocalDate.of(2025, 12, 10);
 
-        watchedMovieService.getWatchedMoviesCount(user, watchedAtDate);
+        when(userRepository.getReferenceById(user.getId())).thenReturn(user);
+
+        watchedMovieService.getWatchedMoviesCount(user.getId(), watchedAtDate);
 
         ArgumentCaptor<LocalDateTime> startDateCaptor = ArgumentCaptor.forClass(LocalDateTime.class);
         ArgumentCaptor<LocalDateTime> endDateCaptor = ArgumentCaptor.forClass(LocalDateTime.class);
@@ -250,9 +261,11 @@ class WatchedMovieServiceTest {
     @Test
     void getWatchedMoviesCount_shouldReturnRepositoryResult() {
 
+        when(userRepository.getReferenceById(user.getId())).thenReturn(user);
+
         when(watchedMovieRepository.findCountByUserAndWatchedAt(any(AppUser.class), any(LocalDateTime.class), any(LocalDateTime.class))).thenReturn(5);
 
-        int result = watchedMovieService.getWatchedMoviesCount(user, LocalDate.of(2025, 12, 10));
+        int result = watchedMovieService.getWatchedMoviesCount(user.getId(), LocalDate.of(2025, 12, 10));
 
         assertThat(result).isEqualTo(5);
     }
@@ -267,10 +280,12 @@ class WatchedMovieServiceTest {
         WatchedMovie movie1 = new WatchedMovie();
         WatchedMovie movie2 = new WatchedMovie();
 
+        when(userRepository.getReferenceById(user.getId())).thenReturn(user);
+
         when(watchedMovieRepository.findByUserAndWatchedAt(user, oldDate.atStartOfDay(), oldDate.plusDays(1).atStartOfDay()))
                 .thenReturn(List.of(movie1, movie2));
 
-        watchedMovieService.updateWatchedAt(user, dto);
+        watchedMovieService.updateWatchedAt(user.getId(), dto);
 
         assertThat(movie1.getWatchedAt()).isNotNull();
         assertThat(movie2.getWatchedAt()).isNotNull();
@@ -290,13 +305,15 @@ class WatchedMovieServiceTest {
         ChangeWatchedAtDateDto dto =
                 new ChangeWatchedAtDateDto(oldDate, newDate);
 
+        when(userRepository.getReferenceById(user.getId())).thenReturn(user);
+
         when(watchedMovieRepository.findByUserAndWatchedAt(
                 any(),
                 any(),
                 any()
         )).thenReturn(Collections.emptyList());
 
-        watchedMovieService.updateWatchedAt(user, dto);
+        watchedMovieService.updateWatchedAt(user.getId(), dto);
 
         verify(watchedMovieRepository).findByUserAndWatchedAt(
                 user,
@@ -313,13 +330,15 @@ class WatchedMovieServiceTest {
         ChangeWatchedAtDateDto dto =
                 new ChangeWatchedAtDateDto(oldDate, newDate);
 
+        when(userRepository.getReferenceById(user.getId())).thenReturn(user);
+
         when(watchedMovieRepository.findByUserAndWatchedAt(
                 eq(user),
                 any(),
                 any()
         )).thenReturn(Collections.emptyList());
 
-        watchedMovieService.updateWatchedAt(user, dto);
+        watchedMovieService.updateWatchedAt(user.getId(), dto);
 
         verify(watchedMovieRepository, never()).save(any());
     }
