@@ -2,13 +2,11 @@ package com.example.movieapi.controller;
 
 import com.example.movieapi.dto.ChangeWatchedAtDateDto;
 import com.example.movieapi.dto.WatchedMovieDto;
-import com.example.movieapi.entity.AppUser;
-import com.example.movieapi.model.AuthenticatedUser;
+import com.example.movieapi.model.CurrentUserId;
 import com.example.movieapi.service.WatchedMovieService;
 import io.github.wimdeblauwe.htmx.spring.boot.mvc.HtmxResponse;
 import io.github.wimdeblauwe.htmx.spring.boot.mvc.HxRequest;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -30,9 +28,9 @@ public class WatchedHistoryController {
     }
 
     @GetMapping()
-    public String showWatchedMoviesHistory(@AuthenticationPrincipal AuthenticatedUser authenticatedUser, Model model) {
+    public String showWatchedMoviesHistory(@CurrentUserId Long userId, Model model) {
 
-        Map<LocalDate, List<WatchedMovieDto>> movieHistoryMap = watchedMovieService.getWatchedMovies(authenticatedUser);
+        Map<LocalDate, List<WatchedMovieDto>> movieHistoryMap = watchedMovieService.getWatchedMovies(userId);
         model.addAttribute("movieHistoryMap", movieHistoryMap);
         return "watched-history";
     }
@@ -40,9 +38,9 @@ public class WatchedHistoryController {
     @HxRequest
     @PostMapping("/toggle")
     public FragmentsRendering toggleWatched(@RequestParam Long movieId,
-                                            @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
+                                            @CurrentUserId Long userId,
                                             Model model) {
-        boolean isWatched = watchedMovieService.toggleWatched(authenticatedUser, movieId);
+        boolean isWatched = watchedMovieService.toggleWatched(userId, movieId);
 
         model.addAttribute("isWatched", isWatched);
         model.addAttribute("movieId", movieId);
@@ -58,12 +56,11 @@ public class WatchedHistoryController {
     @DeleteMapping("/unwatched")
     public ResponseEntity<Void> markUnwatched(@RequestParam Long movieId,
                                               @RequestParam LocalDate date,
-                                              @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
+                                              @CurrentUserId Long userId,
                                               HtmxResponse htmxResponse) {
-        AppUser user = authenticatedUser.getUser();
-        watchedMovieService.markAsUnwatched(user, movieId);
+        watchedMovieService.markAsUnwatched(userId, movieId);
 
-        int moviesWatchedOnDate = watchedMovieService.getWatchedMoviesCount(user, date);
+        int moviesWatchedOnDate = watchedMovieService.getWatchedMoviesCount(userId, date);
         if (moviesWatchedOnDate == 0) {
             // If there are no more movies on the given date then remove the whole container along with date that shows on page
             htmxResponse.setRetarget("closest .movies-container");
@@ -93,14 +90,14 @@ public class WatchedHistoryController {
     @HxRequest
     @PostMapping
     public String changeWatchedOnDate(@ModelAttribute ChangeWatchedAtDateDto changeDate,
-                                      @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
+                                      @CurrentUserId Long userId,
                                       Model model) {
         if (changeDate.getOldWatchedDate().equals(changeDate.getNewWatchedDate())) {
             model.addAttribute("watchedOnDate", changeDate.getOldWatchedDate());
             return "fragments/head :: watchedHistoryHeader";
         }
 
-        watchedMovieService.updateWatchedAt(authenticatedUser.getUser(), changeDate);
+        watchedMovieService.updateWatchedAt(userId, changeDate);
 
         model.addAttribute("watchedOnDate", changeDate.getNewWatchedDate());
         return "fragments/head :: watchedHistoryHeader";
