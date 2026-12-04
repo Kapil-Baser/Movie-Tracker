@@ -5,7 +5,7 @@ import com.example.movieapi.dto.WatchedMovieDto;
 import com.example.movieapi.entity.AppUser;
 import com.example.movieapi.entity.Movie;
 import com.example.movieapi.entity.WatchedMovie;
-import com.example.movieapi.model.AuthenticatedUser;
+import com.example.movieapi.repository.UserRepository;
 import com.example.movieapi.repository.WatchedMovieRepository;
 import com.example.movieapi.utility.FormatUtil;
 import jakarta.transaction.Transactional;
@@ -23,15 +23,17 @@ public class WatchedMovieService {
 
     private final WatchedMovieRepository watchedMovieRepository;
     private final MovieService movieService;
+    private final UserRepository userRepository;
 
     @Autowired
-    public WatchedMovieService(WatchedMovieRepository watchedMovieRepository, MovieService movieService) {
+    public WatchedMovieService(WatchedMovieRepository watchedMovieRepository, MovieService movieService, UserRepository userRepository) {
         this.watchedMovieRepository = watchedMovieRepository;
         this.movieService = movieService;
+        this.userRepository = userRepository;
     }
 
-    public boolean toggleWatched(AuthenticatedUser authenticatedUser, Long movieId) {
-        AppUser user = authenticatedUser.getUser();
+    public boolean toggleWatched(Long userId, Long movieId) {
+        AppUser user = userRepository.getReferenceById(userId);
         Movie movie = movieService.getMovieById(movieId);
 
         return watchedMovieRepository.findByUserAndMovie(user, movie)
@@ -55,10 +57,8 @@ public class WatchedMovieService {
         return true;
     }
 
-    public Map<LocalDate, List<WatchedMovieDto>> getWatchedMovies(AuthenticatedUser authenticatedUser) {
-        AppUser user = authenticatedUser.getUser();
-
-        List<WatchedMovie> watchedMovies = watchedMovieRepository.findByUserOrderByWatchedAtDesc(user);
+    public Map<LocalDate, List<WatchedMovieDto>> getWatchedMovies(Long userId) {
+        List<WatchedMovie> watchedMovies = watchedMovieRepository.findByUserIdOrderByWatchedAtDesc(userId);
         if (watchedMovies.isEmpty()) {
             return Collections.emptyMap();
         }
@@ -86,8 +86,8 @@ public class WatchedMovieService {
                 .collect(Collectors.groupingBy(WatchedMovieDto::getWatchedAt, LinkedHashMap::new, Collectors.toList()));
     }
 
-    public Set<Long> getWatchedMoviesIds(AppUser user) {
-        List<Movie> watchedMovies = watchedMovieRepository.findAllWatchedMoviesByUser(user);
+    public Set<Long> getWatchedMoviesIds(Long userId) {
+        List<Movie> watchedMovies = watchedMovieRepository.findAllWatchedMoviesByUser(userId);
 
         return watchedMovies.stream()
                 .map(Movie::getId)
@@ -95,11 +95,13 @@ public class WatchedMovieService {
     }
 
     @Transactional
-    public void markAsUnwatched(AppUser user, Long movieId) {
+    public void markAsUnwatched(Long userId, Long movieId) {
+        AppUser user = userRepository.getReferenceById(userId);
         watchedMovieRepository.deleteByUserAndMovieId(user, movieId);
     }
 
-    public int getWatchedMoviesCount(AppUser user, LocalDate watchedAtDate) {
+    public int getWatchedMoviesCount(Long userId, LocalDate watchedAtDate) {
+        AppUser user = userRepository.getReferenceById(userId);
         LocalDateTime startDate = watchedAtDate.atStartOfDay();
         LocalDateTime endDate = watchedAtDate.plusDays(1).atStartOfDay();
 
@@ -107,7 +109,8 @@ public class WatchedMovieService {
     }
 
     @Transactional
-    public void updateWatchedAt(AppUser user, ChangeWatchedAtDateDto dto) {
+    public void updateWatchedAt(Long userId, ChangeWatchedAtDateDto dto) {
+        AppUser user = userRepository.getReferenceById(userId);
         LocalDateTime startDate = dto.getOldWatchedDate().atStartOfDay();
         LocalDateTime endDate = dto.getOldWatchedDate().plusDays(1).atStartOfDay();
 
