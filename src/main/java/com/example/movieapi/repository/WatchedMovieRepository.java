@@ -15,7 +15,7 @@ import java.util.Optional;
 @Repository
 public interface WatchedMovieRepository extends JpaRepository<WatchedMovie, Long> {
 
-    List<WatchedMovie> findByUserOrderByWatchedAtDesc(AppUser user);
+    List<WatchedMovie> findByUserIdOrderByWatchedAtDesc(Long userId);
 
     @Query("SELECT wm.movie FROM WatchedMovie wm WHERE wm.user.id = :userId")
     List<Movie> findAllWatchedMoviesByUser(@Param("userId") Long userId);
