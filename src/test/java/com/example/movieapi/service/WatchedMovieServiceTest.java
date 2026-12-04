@@ -106,9 +106,9 @@ class WatchedMovieServiceTest {
     @Test
     void getWatchedMovies_shouldReturnEmptyMap_whenUserHasNoWatchedMovies() {
 
-        when(watchedMovieRepository.findByUserOrderByWatchedAtDesc(authenticatedUser.getUser())).thenReturn(Collections.emptyList());
+        when(watchedMovieRepository.findByUserIdOrderByWatchedAtDesc(authenticatedUser.getUser().getId())).thenReturn(Collections.emptyList());
 
-        Map<LocalDate, List<WatchedMovieDto>> watchedMovies = watchedMovieService.getWatchedMovies(authenticatedUser);
+        Map<LocalDate, List<WatchedMovieDto>> watchedMovies = watchedMovieService.getWatchedMovies(user.getId());
 
         assertThat(watchedMovies).isEmpty();
     }
@@ -132,9 +132,9 @@ class WatchedMovieServiceTest {
         watchedMovie.setUser(authenticatedUser.getUser());
         watchedMovie.setWatchedAt(LocalDateTime.of(LocalDate.now(), LocalTime.MIDNIGHT));
 
-        when(watchedMovieRepository.findByUserOrderByWatchedAtDesc(authenticatedUser.getUser())).thenReturn(List.of(watchedMovie));
+        when(watchedMovieRepository.findByUserIdOrderByWatchedAtDesc(authenticatedUser.getUser().getId())).thenReturn(List.of(watchedMovie));
 
-        Map<LocalDate, List<WatchedMovieDto>> watchedMovies = watchedMovieService.getWatchedMovies(authenticatedUser);
+        Map<LocalDate, List<WatchedMovieDto>> watchedMovies = watchedMovieService.getWatchedMovies(authenticatedUser.getUser().getId());
 
         assertThat(watchedMovies).isNotEmpty();
 
@@ -181,9 +181,9 @@ class WatchedMovieServiceTest {
         watchedMovie3.setUser(authenticatedUser.getUser());
         watchedMovie3.setWatchedAt(LocalDateTime.of(LocalDate.of(2025, 12, 12), LocalTime.MIDNIGHT));
 
-        when(watchedMovieRepository.findByUserOrderByWatchedAtDesc(authenticatedUser.getUser())).thenReturn(List.of(watchedMovie1, watchedMovie2, watchedMovie3));
+        when(watchedMovieRepository.findByUserIdOrderByWatchedAtDesc(authenticatedUser.getUser().getId())).thenReturn(List.of(watchedMovie1, watchedMovie2, watchedMovie3));
 
-        Map<LocalDate, List<WatchedMovieDto>> watchedMovies = watchedMovieService.getWatchedMovies(authenticatedUser);
+        Map<LocalDate, List<WatchedMovieDto>> watchedMovies = watchedMovieService.getWatchedMovies(user.getId());
 
         assertThat(watchedMovies).isNotEmpty()
                 .containsKeys(LocalDate.of(2025, 12, 10), LocalDate.of(2025, 12, 12));
