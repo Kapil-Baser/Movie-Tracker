@@ -29,4 +29,9 @@ public class AuthenticatedOidcUser extends DefaultOidcUser implements AppUserPri
     public String getEmail() {
         return user.getEmail();
     }
+
+    @Override
+    public Long getUserId() {
+        return user.getId();
+    }
 }
