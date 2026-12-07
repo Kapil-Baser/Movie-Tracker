@@ -1,8 +1,7 @@
 package com.example.movieapi.controller;
 
-import com.example.movieapi.model.AuthenticatedUser;
+import com.example.movieapi.model.CurrentUserId;
 import com.example.movieapi.service.MovieCollectionService;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,10 +21,10 @@ public class FavoriteCollectionController {
 
     @PostMapping("/{movie_id}")
     public String addOrRemoveFromFavorites(@PathVariable(name = "movie_id") Long movieId,
-                                 @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
+                                 @CurrentUserId Long userId,
                                  Model model) {
 
-        boolean isFavorited =  collectionService.toggleFavorite(authenticatedUser, movieId);
+        boolean isFavorited =  collectionService.toggleFavorite(userId, movieId);
 
         model.addAttribute("movieId", movieId);
         model.addAttribute("isFavorited", isFavorited);
