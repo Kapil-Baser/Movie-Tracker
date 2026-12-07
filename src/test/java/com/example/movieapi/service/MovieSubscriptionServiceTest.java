@@ -3,8 +3,8 @@ package com.example.movieapi.service;
 import com.example.movieapi.entity.AppUser;
 import com.example.movieapi.entity.Movie;
 import com.example.movieapi.entity.MovieSubscription;
-import com.example.movieapi.model.AuthenticatedUser;
 import com.example.movieapi.repository.MovieSubscriptionRepository;
+import com.example.movieapi.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,7 +25,6 @@ import static org.mockito.Mockito.*;
 class MovieSubscriptionServiceTest {
 
     private AppUser appUser;
-    private AuthenticatedUser authenticatedUser;
     private Movie movie;
     private final Long movieId = 1L;
 
@@ -33,24 +32,28 @@ class MovieSubscriptionServiceTest {
     private MovieService movieService;
     @Mock
     private MovieSubscriptionRepository movieSubscriptionRepository;
+    @Mock
+    private UserRepository userRepository;
     @InjectMocks
     private MovieSubscriptionService movieSubscriptionService;
 
     @BeforeEach
     void setUp() {
         appUser = new AppUser();
-        authenticatedUser = new AuthenticatedUser(appUser);
+        appUser.setId(1L);
         movie = new Movie();
     }
 
     @Test
     void toggleSubscription_shouldCreateSubscription_whenNotAlreadySubscribed() {
 
+        when(userRepository.getReferenceById(1L)).thenReturn(appUser);
+
         when(movieService.getMovieById(movieId)).thenReturn(movie);
 
         when(movieSubscriptionRepository.findByUserAndMovie(appUser, movie)).thenReturn(Optional.empty());
 
-        boolean result = movieSubscriptionService.toggleSubscription(authenticatedUser, movieId);
+        boolean result = movieSubscriptionService.toggleSubscription(1L, movieId);
 
         ArgumentCaptor<MovieSubscription> captor = ArgumentCaptor.forClass(MovieSubscription.class);
         verify(movieSubscriptionRepository).save(captor.capture());
@@ -72,11 +75,12 @@ class MovieSubscriptionServiceTest {
         movieSubscription.setMovie(movie);
         movieSubscription.setUser(appUser);
 
+        when(userRepository.getReferenceById(1L)).thenReturn(appUser);
         when(movieService.getMovieById(movieId)).thenReturn(movie);
 
         when(movieSubscriptionRepository.findByUserAndMovie(appUser, movie)).thenReturn(Optional.of(movieSubscription));
 
-        boolean result = movieSubscriptionService.toggleSubscription(authenticatedUser, movieId);
+        boolean result = movieSubscriptionService.toggleSubscription(1L, movieId);
 
         assertThat(result).isFalse();
 
@@ -87,7 +91,7 @@ class MovieSubscriptionServiceTest {
     @Test
     void toggleSubscription_shouldAlwaysLoadMovieById() {
 
-        movieSubscriptionService.toggleSubscription(authenticatedUser, movieId);
+        movieSubscriptionService.toggleSubscription(1L, movieId);
 
         verify(movieService).getMovieById(movieId);
     }
@@ -95,9 +99,10 @@ class MovieSubscriptionServiceTest {
     @Test
     void toggleSubscription_shouldLookupSubscriptionByUserAndMovie() {
 
+        when(userRepository.getReferenceById(1L)).thenReturn(appUser);
         when(movieService.getMovieById(movieId)).thenReturn(movie);
 
-        movieSubscriptionService.toggleSubscription(authenticatedUser, movieId);
+        movieSubscriptionService.toggleSubscription(1L, movieId);
 
         verify(movieSubscriptionRepository).findByUserAndMovie(appUser, movie);
     }
@@ -108,11 +113,12 @@ class MovieSubscriptionServiceTest {
         movieSubscription.setMovie(movie);
         movieSubscription.setUser(appUser);
 
+        when(userRepository.getReferenceById(1L)).thenReturn(appUser);
         when(movieService.getMovieById(movieId)).thenReturn(movie);
 
         when(movieSubscriptionRepository.findByUserAndMovie(appUser, movie)).thenReturn(Optional.of(movieSubscription));
 
-        movieSubscriptionService.toggleSubscription(authenticatedUser, movieId);
+        movieSubscriptionService.toggleSubscription(1L, movieId);
 
         verify(movieSubscriptionRepository, never()).save(movieSubscription);
     }
