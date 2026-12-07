@@ -3,8 +3,9 @@ package com.example.movieapi.service;
 import com.example.movieapi.entity.AppUser;
 import com.example.movieapi.entity.Movie;
 import com.example.movieapi.entity.MovieSubscription;
-import com.example.movieapi.model.AuthenticatedUser;
 import com.example.movieapi.repository.MovieSubscriptionRepository;
+import com.example.movieapi.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -19,15 +20,18 @@ public class MovieSubscriptionService {
 
     private final MovieSubscriptionRepository subscriptionRepository;
     private final MovieService movieService;
+    private final UserRepository userRepository;
 
     @Autowired
-    public MovieSubscriptionService(MovieSubscriptionRepository subscriptionRepository, MovieService movieService) {
+    public MovieSubscriptionService(MovieSubscriptionRepository subscriptionRepository, MovieService movieService, UserRepository userRepository) {
         this.subscriptionRepository = subscriptionRepository;
         this.movieService = movieService;
+        this.userRepository = userRepository;
     }
 
-    public boolean toggleSubscription(AuthenticatedUser authenticatedUser, Long movieId) {
-        AppUser user = authenticatedUser.getUser();
+    @Transactional
+    public boolean toggleSubscription(Long userId, Long movieId) {
+        AppUser user = userRepository.getReferenceById(userId);
         Movie movie = movieService.getMovieById(movieId);
 
         Optional<MovieSubscription> optMovieSubscription = subscriptionRepository.findByUserAndMovie(user, movie);
@@ -48,8 +52,8 @@ public class MovieSubscriptionService {
     }
 
 
-    public Set<Long> getSubscribedMovieIds(AppUser user) {
-        List<Movie> subscribedMovies = subscriptionRepository.findAllSubscribedMoviesByUser(user);
+    public Set<Long> getSubscribedMovieIds(Long userId) {
+        List<Movie> subscribedMovies = subscriptionRepository.findAllSubscribedMoviesByUser(userId);
 
         return subscribedMovies.stream()
                 .map(Movie::getId)
