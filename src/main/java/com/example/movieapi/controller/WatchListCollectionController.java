@@ -1,9 +1,8 @@
 package com.example.movieapi.controller;
 
-import com.example.movieapi.model.AuthenticatedUser;
+import com.example.movieapi.model.CurrentUserId;
 import com.example.movieapi.service.MovieCollectionService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,17 +22,12 @@ public class WatchListCollectionController {
 
     @PostMapping("/collections/watchlist/toggle")
     public String watchListToggle(@RequestParam Long movieId,
-                                  @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
+                                  @CurrentUserId Long userId,
                                   Model model) {
-        boolean isWatchListed = movieCollectionService.toggleWatchListed(authenticatedUser, movieId);
+        boolean isWatchListed = movieCollectionService.toggleWatchListed(userId, movieId);
 
         model.addAttribute("movieId", movieId);
         model.addAttribute("isWatchListed", isWatchListed);
         return "fragments/buttons :: watch-list-button";
-    }
-
-    @PostMapping("/watched")
-    public String movieWatched(@RequestParam String movieId) {
-        return "";
     }
 }
