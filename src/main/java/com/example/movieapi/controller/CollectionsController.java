@@ -2,16 +2,14 @@ package com.example.movieapi.controller;
 
 import com.example.movieapi.dto.CollectionView;
 import com.example.movieapi.dto.NewCollectionDto;
-import com.example.movieapi.entity.AppUser;
 import com.example.movieapi.entity.CollectionType;
 import com.example.movieapi.entity.MovieCollection;
-import com.example.movieapi.model.AuthenticatedUser;
+import com.example.movieapi.model.CurrentUserId;
 import com.example.movieapi.service.MovieCollectionService;
 import com.example.movieapi.service.MovieViewAssemblerService;
 import io.github.wimdeblauwe.htmx.spring.boot.mvc.HxRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -28,8 +26,8 @@ public class CollectionsController {
     private static final String COLLECTION_DTO = "newCollectionDto";
 
     @GetMapping
-    public String showAllCollections(@AuthenticationPrincipal AuthenticatedUser authenticatedUser, Model model) {
-        CollectionView collectionView = movieViewAssemblerService.buildAllCollectionView(authenticatedUser, 0);
+    public String showAllCollections(@CurrentUserId Long userId, Model model) {
+        CollectionView collectionView = movieViewAssemblerService.buildAllCollectionView(userId, 0);
         model.addAttribute("collectionView", collectionView);
         return "all-collections";
     }
@@ -37,9 +35,9 @@ public class CollectionsController {
     @HxRequest
     @GetMapping("/nextPage")
     public String collectionsNextPage(@RequestParam(name = "page", defaultValue = "1") int page,
-                                      @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
+                                      @CurrentUserId Long userId,
                                       Model model) {
-        CollectionView collectionView = movieViewAssemblerService.buildAllCollectionView(authenticatedUser, page);
+        CollectionView collectionView = movieViewAssemblerService.buildAllCollectionView(userId, page);
         model.addAttribute("collectionView", collectionView);
         return "fragments/page :: collectionPage";
     }
@@ -63,7 +61,7 @@ public class CollectionsController {
     @PostMapping("/add")
     public String addCollection(@Valid @ModelAttribute("newCollectionDto") NewCollectionDto newCollectionDto,
                                 BindingResult bindingResult,
-                                @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
+                                @CurrentUserId Long userId,
                                 Model model) {
 
         if (bindingResult.hasErrors()) {
@@ -72,15 +70,13 @@ public class CollectionsController {
             return "fragments/collection-form :: collection-add-form";
         }
 
-        AppUser user = authenticatedUser.getUser();
-
-        if (collectionService.nameExists(newCollectionDto.getName(), user.getId())) {
+        if (collectionService.nameExists(newCollectionDto.getName(), userId)) {
             bindingResult.rejectValue("name", "name.duplicate", "This collection name already exists");
             model.addAttribute(COLLECTION_DTO, newCollectionDto);
             return "fragments/collection-form :: collection-add-form";
         }
 
-        MovieCollection collection = collectionService.createUserCollection(user, newCollectionDto.getName(), CollectionType.CUSTOM);
+        MovieCollection collection = collectionService.createUserCollection(userId, newCollectionDto.getName(), CollectionType.CUSTOM);
 
         model.addAttribute("collection", collection);
 
