@@ -58,4 +58,18 @@ class TokenEncryptionServiceTest {
         assertThat(tokenEncryptionService.encrypt(null)).isNull();
         assertThat(tokenEncryptionService.decrypt(null)).isNull();
     }
+
+    @Test
+    void shouldFailWhenCiphertextIsModified() {
+        String original = "secret-google-token";
+
+        String encrypted = tokenEncryptionService.encrypt(original);
+
+        char temperedChar = encrypted.charAt(0) == 'A' ? 'B' : 'A';
+
+        String tempered = temperedChar + encrypted.substring(1);
+
+        assertThatThrownBy(() ->tokenEncryptionService.decrypt(tempered))
+                .isInstanceOf(IllegalStateException.class);
+    }
 }
