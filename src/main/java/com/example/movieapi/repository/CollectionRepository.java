@@ -46,15 +46,15 @@ public interface CollectionRepository extends JpaRepository<MovieCollection, Lon
 
     List<MovieCollection> findByOwnerId(Long ownerId);
 
-    Page<MovieCollection> findByOwner(AppUser owner, Pageable pageable);
+    Page<MovieCollection> findByOwnerId(Long ownerId, Pageable pageable);
 
     // Get all movie IDs in a collection
     @Query("SELECT m.id FROM MovieCollection mc JOIN mc.movies m WHERE mc.id = :collectionId")
     Set<Long> findAllMovieIdsInCollection(@Param("collectionId") Long collectionId);
 
     @Query("SELECT m.id FROM MovieCollection mc JOIN mc.movies m " +
-            "WHERE mc.owner = :owner AND mc.name = :collectionName")
-    Set<Long> findAllMovieIdsByOwnerAndName(@Param("owner") AppUser owner,
+            "WHERE mc.owner.id = :ownerId AND mc.name = :collectionName")
+    Set<Long> findAllMovieIdsByOwnerAndName(@Param("ownerId") Long ownerId,
                                             @Param("collectionName") String collectionName);
 
     void deleteByOwnerAndId(AppUser owner, Long collectionId);
