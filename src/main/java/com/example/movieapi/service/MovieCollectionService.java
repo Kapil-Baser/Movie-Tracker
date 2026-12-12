@@ -89,20 +89,19 @@ public class MovieCollectionService {
                 });
     }
 
-    private MovieCollection getOrCreateCollection(AppUser user, String collectionName, CollectionType type) {
-        return collectionRepository.findByOwnerIdAndName(user.getId(), collectionName)
-                .orElseGet(() -> {
-                    log.info("Creating {} collection for user: {}", collectionName, user.getUsername());
-                    return createUserCollection(user, collectionName, type);
-                });
+    private MovieCollection getOrCreateCollection(Long userId, String collectionName, CollectionType type) {
+        return collectionRepository.findByOwnerIdAndName(userId, collectionName)
+                .orElseGet(() ->
+                     createUserCollection(userId, collectionName, type)
+                );
     }
 
-    public List<MovieCollection> getAllUserCollection(AppUser user) {
-        return collectionRepository.findByOwnerId(user.getId());
+    public List<MovieCollection> getAllUserCollection(Long userId) {
+        return collectionRepository.findByOwnerId(userId);
     }
 
-    public Page<MovieCollection> getAllUserCollectionPaged(AppUser user, Pageable pageable) {
-        return collectionRepository.findByOwner(user, pageable);
+    public Page<MovieCollection> getAllUserCollections(Long userId, Pageable pageable) {
+        return collectionRepository.findByOwnerId(userId, pageable);
     }
 
     public List<MovieCollection> sortByCollectionTypeAndThenByUpdatedAt(List<MovieCollection> collections) {
@@ -134,7 +133,8 @@ public class MovieCollectionService {
                 .orElse(new ArrayList<>());
     }
 
-    public MovieCollection createUserCollection(AppUser user, String collectionName, CollectionType type) {
+    public MovieCollection createUserCollection(Long userId, String collectionName, CollectionType type) {
+        AppUser user = userRepository.getReferenceById(userId);
         MovieCollection collection = new MovieCollection();
         collection.setName(collectionName);
         collection.setOwner(user);
@@ -184,11 +184,9 @@ public class MovieCollectionService {
     }
 
     @Transactional
-    public boolean toggleFavorite(AuthenticatedUser authenticatedUser, Long movieId) {
-        AppUser user = authenticatedUser.getUser();
-
+    public boolean toggleFavorite(Long userId, Long movieId) {
         Movie existing = movieService.getMovieById(movieId);
-        MovieCollection favoritesMoviesCollection = getOrCreateCollection(user, FAVORITES, CollectionType.FAVORITES);
+        MovieCollection favoritesMoviesCollection = getOrCreateCollection(userId, FAVORITES, CollectionType.FAVORITES);
 
         boolean isFavorated = favoritesMoviesCollection.getMovies().contains(existing);
 
@@ -206,16 +204,16 @@ public class MovieCollectionService {
      * Get all favorited movie IDs for a user
      * if no movies exists then return empty set instead of null
      */
-    public Set<Long> getFavoritedMovieIds(AppUser user) {
+    public Set<Long> getFavoritedMovieIds(Long userId) {
         Set<Long> movieIds = collectionRepository
-                .findAllMovieIdsByOwnerAndName(user, FAVORITES);
+                .findAllMovieIdsByOwnerAndName(userId, FAVORITES);
 
         return movieIds != null ? movieIds : Collections.emptySet();
     }
 
-    public Set<Long> getWatchListedMovieIds(AppUser user) {
+    public Set<Long> getWatchListedMovieIds(Long userId) {
         Set<Long> movieIds = collectionRepository
-                .findAllMovieIdsByOwnerAndName(user, WATCHLIST);
+                .findAllMovieIdsByOwnerAndName(userId, WATCHLIST);
 
         return movieIds != null ? movieIds : Collections.emptySet();
     }
@@ -248,11 +246,10 @@ public class MovieCollectionService {
         return movies.map(movieMapper::toMovieDto);
     }
 
-    public boolean toggleWatchListed(AuthenticatedUser authenticatedUser, Long movieId) {
-        AppUser user = authenticatedUser.getUser();
+    public boolean toggleWatchListed(Long userId, Long movieId) {
         Movie movie = movieService.getMovieById(movieId);
 
-        MovieCollection watchList = getOrCreateCollection(user, WATCHLIST, CollectionType.WATCHLIST);
+        MovieCollection watchList = getOrCreateCollection(userId, WATCHLIST, CollectionType.WATCHLIST);
 
         boolean isWatchListed = watchList.containsMovieWithId(movieId);
 
@@ -267,12 +264,13 @@ public class MovieCollectionService {
     }
 
     @Transactional
-    public void deleteCollectionByUserAndId(AppUser owner, Long collectionId) {
-        collectionRepository.deleteByOwnerAndId(owner, collectionId);
-        log.info("User:{} has deleted collection with ID:{}", owner.getEmail(), collectionId);
+    public void deleteUserCollection(Long userId, Long collectionId) {
+        AppUser user = userRepository.getReferenceById(userId);
+        collectionRepository.deleteByOwnerAndId(user, collectionId);
     }
 
-    public void renameCollection(AppUser user, CollectionRenameDto renameDto) {
+    public void renameCollection(Long userId, CollectionRenameDto renameDto) {
+        AppUser user = userRepository.getReferenceById(userId);
         MovieCollection collection = getCollectionByIdAndOwner(renameDto.getId(), user);
 
         collection.setName(renameDto.getName());
