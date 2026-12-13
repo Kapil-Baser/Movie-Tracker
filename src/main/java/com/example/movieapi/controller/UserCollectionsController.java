@@ -3,15 +3,13 @@ package com.example.movieapi.controller;
 import com.example.movieapi.dto.CollectionRenameDto;
 import com.example.movieapi.dto.MovieCollectionView;
 import com.example.movieapi.dto.SelectedCollectionDto;
-import com.example.movieapi.entity.AppUser;
-import com.example.movieapi.model.AuthenticatedUser;
+import com.example.movieapi.model.CurrentUserId;
 import com.example.movieapi.service.MovieCollectionService;
 import com.example.movieapi.service.MovieViewAssemblerService;
 import io.github.wimdeblauwe.htmx.spring.boot.mvc.HxRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -35,10 +33,10 @@ public class UserCollectionsController {
     @GetMapping("/collections")
     public String showAddMovieToUserCollectionForm(@RequestParam("movie_id") Long movieId,
                                          @RequestParam("movie_title") String movieTitle,
-                                         @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
+                                         @CurrentUserId Long userId,
                                          Model model) {
 
-        List<MovieCollectionView> movieCollectionViews = movieViewAssemblerService.buildMovieCollectionView(authenticatedUser, movieId);
+        List<MovieCollectionView> movieCollectionViews = movieViewAssemblerService.buildMovieCollectionView(userId, movieId);
 
         // Pre-populating the movieId, which I want to carry over to the post request of form
         SelectedCollectionDto dto = new SelectedCollectionDto();
@@ -75,8 +73,8 @@ public class UserCollectionsController {
     @HxRequest
     @DeleteMapping("/collections/{collectionId}")
     public ResponseEntity<Void> deleteCollection(@PathVariable Long collectionId,
-                                                 @AuthenticationPrincipal AuthenticatedUser authenticatedUser) {
-        movieCollectionService.deleteCollectionByUserAndId(authenticatedUser.getUser(), collectionId);
+                                                 @CurrentUserId Long userId) {
+        movieCollectionService.deleteUserCollection(userId, collectionId);
         return ResponseEntity.ok().build();
     }
 
@@ -97,7 +95,7 @@ public class UserCollectionsController {
     public String renameCollection(@Valid @ModelAttribute("collection") CollectionRenameDto renameDto,
                                    BindingResult bindingResult,
                                    @PathVariable Long collectionId,
-                                   @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
+                                   @CurrentUserId Long userId,
                                    Model model) {
 
         model.addAttribute("collection", renameDto);
@@ -106,14 +104,12 @@ public class UserCollectionsController {
             return "fragments/collection-card :: collectionRenameForm";
         }
 
-        AppUser user = authenticatedUser.getUser();
-
-        if (movieCollectionService.nameExists(renameDto.getName(), user.getId())) {
+        if (movieCollectionService.nameExists(renameDto.getName(), userId)) {
             bindingResult.rejectValue("name", "name.duplicate", "This collection name already exists");
             return "fragments/collection-card :: collectionRenameForm";
         }
 
-        movieCollectionService.renameCollection(user, renameDto);
+        movieCollectionService.renameCollection(userId, renameDto);
 
         return "fragments/collection-card :: collectionName";
     }
