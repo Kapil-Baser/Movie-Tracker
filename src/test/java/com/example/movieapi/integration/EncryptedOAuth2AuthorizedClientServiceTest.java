@@ -47,7 +47,6 @@ class EncryptedOAuth2AuthorizedClientServiceTest {
     ClientRegistrationRepository clientRegistrationRepository;
 
     Authentication createGoogleAuthentication() {
-        // 1. Create a mock Google ID token with the standard claims your DB entity expects
         OidcIdToken idToken = new OidcIdToken(
                 "mock-id-token-value",
                 Instant.now(),
@@ -59,11 +58,9 @@ class EncryptedOAuth2AuthorizedClientServiceTest {
                 )
         );
 
-// 2. Wrap it in a DefaultOidcUser (implements both OidcUser and OAuth2User)
         var authorities = AuthorityUtils.createAuthorityList("ROLE_USER");
         OidcUser googleUser = new DefaultOidcUser(authorities, idToken, "sub");
 
-// 3. Build the OAuth2AuthenticationToken for the "google" registration
         return new OAuth2AuthenticationToken(
                 googleUser,
                 authorities,
