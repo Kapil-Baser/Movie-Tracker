@@ -34,6 +34,7 @@ public class CustomOidcUserService extends OidcUserService {
 
         String googleSubject = oidcUser.getSubject();
         String email = oidcUser.getEmail();
+        String name = oidcUser.getName();
 
         if (!Boolean.TRUE.equals(oidcUser.getEmailVerified())) {
             throw new OAuth2AuthenticationException(
@@ -45,7 +46,7 @@ public class CustomOidcUserService extends OidcUserService {
         // Loading the User, if user does not exist then create a new one
         AppUser appUser = userRepository.findByProviderAndProviderId(Provider.GOOGLE, oidcUser.getSubject())
                         .orElseGet(() ->
-                            createUser(googleSubject, email));
+                            createUser(name, googleSubject, email));
 
 
         Set<GrantedAuthority> authorities = new HashSet<>(oidcUser.getAuthorities());
@@ -60,12 +61,12 @@ public class CustomOidcUserService extends OidcUserService {
         return new AuthenticatedOidcUser(appUser, authorities, userRequest.getIdToken(), oidcUser.getUserInfo());
     }
 
-    private AppUser createUser(String googleSubject, String email) {
+    private AppUser createUser(String name, String googleSubject, String email) {
         AppUser newUser = new AppUser();
 
         newUser.setEmail(email);
         newUser.setEnabled(true);
-        newUser.setUsername(googleSubject);
+        newUser.setUsername(name);
         newUser.setProvider(Provider.GOOGLE);
         newUser.setProviderId(googleSubject);
         newUser.setPassword(null);
