@@ -9,7 +9,6 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Entity
@@ -46,13 +45,6 @@ public class AppUser implements Serializable {
 
     @Column(name = "provider_id")
     private String providerId;
-
-    @Column(name = "google_access_token", length = 500)
-    private String googleAccessToken;
-    @Column(name = "google_refresh_token", length = 500)
-    private String googleRefreshToken;
-    @Column(name = "google_token_expiry")
-    private Instant googleTokenExpires;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     @CreationTimestamp
