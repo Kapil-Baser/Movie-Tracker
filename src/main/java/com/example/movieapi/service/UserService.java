@@ -8,7 +8,6 @@ import com.example.movieapi.model.AuthenticatedUser;
 import com.example.movieapi.repository.RoleRepository;
 import com.example.movieapi.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -23,7 +22,6 @@ import java.util.Optional;
 
 
 @Service
-@Slf4j
 public class UserService implements UserDetailsService {
 
     private final UserRepository repository;
@@ -47,6 +45,10 @@ public class UserService implements UserDetailsService {
 
     public boolean existsByEmail(String email) {
         return repository.existsByEmail(email);
+    }
+
+    public AppUser loadByUserId(Long userId) {
+        return repository.getReferenceById(userId);
     }
 
     public void registerUser(RegisterUserDto dto) {
