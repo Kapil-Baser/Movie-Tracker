@@ -46,7 +46,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, OAuth2AuthorizationRequestResolver resolver, CustomOAuth2LoginSuccessHandler successHandler, CustomOidcUserService oidcUserService) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, OAuth2AuthorizationRequestResolver resolver, CustomOidcUserService oidcUserService) throws Exception {
         return http
                 .httpBasic(Customizer.withDefaults())
                 .addFilterAfter(new CsrfLoggingFilter(), CsrfFilter.class)
@@ -64,8 +64,6 @@ public class SecurityConfig {
                         )
                         .userInfoEndpoint(userInfo -> userInfo.oidcUserService(oidcUserService))
                         .failureHandler(authenticationFailureHandler())
-
-                        .successHandler(successHandler)
                 )
 
                 .logout(logout -> logout
