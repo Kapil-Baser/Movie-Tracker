@@ -29,4 +29,6 @@ public interface WatchedMovieRepository extends JpaRepository<WatchedMovie, Long
 
     @Query("SELECT Count(wm.movie) FROM WatchedMovie wm WHERE wm.user = :user AND wm.watchedAt BETWEEN :startDate AND :endDate")
     int findCountByUserAndWatchedAt(@Param("user") AppUser user, @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
+
+    void deleteAllByUser(AppUser user);
 }
