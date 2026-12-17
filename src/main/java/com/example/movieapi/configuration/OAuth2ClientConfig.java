@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.security.oauth2.client.*;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.web.client.RestClient;
 
 @Configuration
 public class OAuth2ClientConfig {
@@ -27,5 +28,12 @@ public class OAuth2ClientConfig {
                 .build());
 
         return manager;
+    }
+
+    @Bean
+    public RestClient googleOAuthRestClient() {
+        return RestClient.builder()
+                .baseUrl("https://oauth2.googleapis.com")
+                .build();
     }
 }
