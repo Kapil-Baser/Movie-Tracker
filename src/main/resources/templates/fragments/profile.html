@@ -11,7 +11,7 @@
             </svg>
         </div>
         <div>
-            <h2 th:text="${#authentication.name}" class="text-2xl font-bold text-white">John Doe</h2>
+            <h2 th:text="${username}" class="text-2xl font-bold text-white">John Doe</h2>
             <p th:text="${#authentication.principal.email}" class="text-emerald-100">john.doe@example.com</p>
         </div>
     </div>
@@ -50,16 +50,16 @@
             </div>
         </div>
 
-        <dialog id="deactivate-modal" popover="auto"
-             class="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[26rem] max-w-full rounded-lg text-white shadow-xl border-emerald-400/50 border-opacity-20 border-1">
+        <dialog id="delete-modal" popover="auto"
+                class="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[26rem] max-w-full rounded-lg text-white shadow-xl border-emerald-400/50 border-opacity-20 border-1">
             <!-- Form for taking in user password to confirm -->
-            <div id="deactivate-dialog-form"></div>
+            <div id="delete-dialog-form"></div>
         </dialog>
 
         <div class="flex justify-end mt-auto pt-8">
-            <button hx-get="/user/deactivate-modal" hx-target="#deactivate-dialog-form" hx-swap="innerHTML"
-                    popovertarget="deactivate-modal"
-                    class="rounded-md bg-red-800 px-2.5 py-1.5 text-sm font-semibold text-white inset-ring inset-ring-white/5 hover:bg-red-700">Deactivate
+            <button hx-get="/user/delete-modal" hx-target="#delete-dialog-form" hx-swap="innerHTML"
+                    popovertarget="delete-modal"
+                    class="rounded-md bg-red-800 px-2.5 py-1.5 text-sm font-semibold text-white inset-ring inset-ring-white/5 hover:bg-red-700">Delete
                 Account</button>
         </div>
     </div>
