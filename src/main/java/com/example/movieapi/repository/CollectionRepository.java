@@ -44,6 +44,8 @@ public interface CollectionRepository extends JpaRepository<MovieCollection, Lon
 
     List<MovieCollection> findByOwner(AppUser owner);
 
+    void deleteAllByOwner(AppUser owner);
+
     List<MovieCollection> findByOwnerId(Long ownerId);
 
     Page<MovieCollection> findByOwnerId(Long ownerId, Pageable pageable);
