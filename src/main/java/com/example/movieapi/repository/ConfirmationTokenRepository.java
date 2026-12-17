@@ -16,4 +16,6 @@ public interface ConfirmationTokenRepository extends JpaRepository<ConfirmationT
     Optional<ConfirmationToken> findByUser(AppUser user);
 
     List<ConfirmationToken> findAllByUserAndConfirmedAtIsNullAndRevokedFalse(AppUser user);
+
+    void deleteAllByUser(AppUser user);
 }
