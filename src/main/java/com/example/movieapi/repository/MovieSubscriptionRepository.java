@@ -21,4 +21,6 @@ public interface MovieSubscriptionRepository extends JpaRepository<MovieSubscrip
     Optional<MovieSubscription> findByUserAndMovie(AppUser user, Movie movie);
 
     List<MovieSubscription> findAllByMovieAndNotifiedFalse(Movie movie);
+
+    void deleteAllByUser(AppUser user);
 }
