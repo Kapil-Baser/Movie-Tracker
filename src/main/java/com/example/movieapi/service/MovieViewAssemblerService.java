@@ -3,7 +3,6 @@ package com.example.movieapi.service;
 import com.example.movieapi.dto.*;
 import com.example.movieapi.entity.AppUser;
 import com.example.movieapi.entity.MovieCollection;
-import com.example.movieapi.model.AuthenticatedUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -28,17 +27,17 @@ public class MovieViewAssemblerService {
         this.watchedMovieService = watchedMovieService;
     }
 
-    public List<MovieViewDto> buildMovieView(AppUser user, List<MovieDto> dtoList) {
+    public List<MovieViewDto> buildMovieView(Long userId, List<MovieDto> dtoList) {
         Set<Long> favoritedMovieIds = Set.of();
         Set<Long> subscribedMovieIds = Set.of();
         Set<Long> watchListedMovieIds = Set.of();
         Set<Long> watchedMovieIds = Set.of();
 
-        if (user != null) {
-            favoritedMovieIds = collectionService.getFavoritedMovieIds(user);
-            subscribedMovieIds = subscriptionService.getSubscribedMovieIds(user);
-            watchListedMovieIds = collectionService.getWatchListedMovieIds(user);
-            watchedMovieIds = watchedMovieService.getWatchedMoviesIds(user);
+        if (userId != null) {
+            favoritedMovieIds = collectionService.getFavoritedMovieIds(userId);
+            subscribedMovieIds = subscriptionService.getSubscribedMovieIds(userId);
+            watchListedMovieIds = collectionService.getWatchListedMovieIds(userId);
+            watchedMovieIds = watchedMovieService.getWatchedMoviesIds(userId);
         }
 
         Set<Long> finalFavoritedMovieIds = favoritedMovieIds;
@@ -72,9 +71,9 @@ public class MovieViewAssemblerService {
     }
 
     // TODO: Refactor this or make a collection view builder service
-    public CollectionView buildAllCollectionView(AuthenticatedUser authenticatedUser, int pageNumber) {
+    public CollectionView buildAllCollectionView(Long userId, int pageNumber) {
         Pageable pageable = PageRequest.of(pageNumber, 10);
-        Page<MovieCollection> movieCollectionsPage = collectionService.getAllUserCollectionPaged(authenticatedUser.getUser(), pageable);
+        Page<MovieCollection> movieCollectionsPage = collectionService.getAllUserCollections(userId, pageable);
 
         if (movieCollectionsPage.hasContent()) {
             List<MovieCollection> movieCollections = movieCollectionsPage.getContent();
@@ -91,9 +90,9 @@ public class MovieViewAssemblerService {
         return new CollectionView(List.of(), movieCollectionsPage.hasNext(), movieCollectionsPage.getNumber());
     }
 
-    public List<MovieCollectionView> buildMovieCollectionView(AuthenticatedUser authenticatedUser, Long movieId) {
+    public List<MovieCollectionView> buildMovieCollectionView(Long userId, Long movieId) {
         // First we get all the collections for a given user
-        List<MovieCollection> movieCollections = collectionService.getAllUserCollection(authenticatedUser.getUser());
+        List<MovieCollection> movieCollections = collectionService.getAllUserCollection(userId);
 
         return movieCollections.stream()
                 .map(collection -> new MovieCollectionView(
