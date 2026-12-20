@@ -121,8 +121,8 @@ public class MovieCollectionService {
                 .toList();
     }
 
-    public int getCollectionCount(AuthenticatedUser authenticatedUser) {
-        List<MovieCollection> collectionList = collectionRepository.findByOwner(authenticatedUser.getUser());
+    public int getCollectionCount(AppUser user) {
+        List<MovieCollection> collectionList = collectionRepository.findByOwner(user);
         return collectionList.size();
     }
 
