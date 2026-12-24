@@ -82,6 +82,7 @@ public class SecurityConfig {
                                 "/nowPlaying/**",
                                 "/upcoming/**",
                                 "/register/**",
+                                "/privacy-policy",
                                 "/error",
                                 "/favicon.ico",
                                 "/tailwind.css",
