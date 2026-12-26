@@ -1,0 +1,34 @@
+<footer th:fragment="footer" class="border-t border-emerald-600 bg-emerald-900 text-white text-xs">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col lg:flex-row justify-between items-center gap-4">
+        <!-- Left: Copyright & Policy -->
+        <div class="flex items-center space-x-3 shrink-0">
+            <span>&copy; 2026 KinoW</span>
+            <span>&middot;</span>
+            <a href="/privacy-policy" class="hover:text-emerald-300 transition-colors">Privacy Policy</a>
+        </div>
+        <!-- Right: TMDB + MDBList Credits -->
+        <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 text-center sm:text-left">
+            <a
+                    href="https://www.themoviedb.org/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="The Movie Database"
+                    class="shrink-0"
+            >
+                <!-- Replace src with your downloaded official TMDB SVG -->
+                <img src="/images/tmdb-logo.svg" alt="TMDB Logo" class="h-3 w-auto">
+            </a>
+            <p class="leading-relaxed">
+                This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
+                Data via
+                <a
+                        href="https://mdblist.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="underline hover:text-emerald-300 transition-colors"
+                >MDBList</a>
+                .
+            </p>
+        </div>
+    </div>
+</footer>
