@@ -96,6 +96,11 @@ public class HomeController {
         return "fragments/search-results :: search-suggestions";
     }
 
+    @GetMapping("/privacy-policy")
+    public String privacyPolicy() {
+        return "policy";
+    }
+
     private SearchResultView prepareSearchResultsView(Long userId, String keyword, int pageNumber) {
         Slice<MovieDto> searchResults = movieService.searchMovies(keyword, pageNumber);
         List<MovieViewDto> viewDtos = viewAssemblerService.buildMovieView(userId, searchResults.getContent());
