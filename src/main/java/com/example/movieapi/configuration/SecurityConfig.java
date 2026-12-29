@@ -86,6 +86,7 @@ public class SecurityConfig {
                                 "/error",
                                 "/favicon.ico",
                                 "/tailwind.css",
+                                "/images/**",
                                 "/js/**"
                         )
                                 .permitAll()
