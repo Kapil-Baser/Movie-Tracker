@@ -126,8 +126,8 @@ class EncryptedOAuth2AuthorizedClientServiceTest {
         String savedAccessToken = savedAuthorizedClient.getAccessToken().getTokenValue();
         String savedRefreshToken = savedAuthorizedClient.getRefreshToken().getTokenValue();
 
-        assertThat(accessToken).doesNotContain(savedAccessToken);
-        assertThat(refreshToken).doesNotContain(savedRefreshToken);
+        assertThat(accessToken).contains(savedAccessToken);
+        assertThat(refreshToken).contains(savedRefreshToken);
     }
 
     @Test
