@@ -26,7 +26,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(AdminController.class)
 @Import(SecurityConfig.class)
-@AutoConfigureMockMvc
 class AdminControllerTest {
 
     @Autowired
