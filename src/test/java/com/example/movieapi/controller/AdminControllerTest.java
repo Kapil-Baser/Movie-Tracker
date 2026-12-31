@@ -1,11 +1,14 @@
 package com.example.movieapi.controller;
 
+import com.example.movieapi.configuration.SecurityConfig;
 import com.example.movieapi.dto.*;
+import com.example.movieapi.service.CustomOidcUserService;
 import com.example.movieapi.service.MovieSyncService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.RequestBuilder;
@@ -21,12 +24,16 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
+@WebMvcTest(AdminController.class)
+@Import(SecurityConfig.class)
 @AutoConfigureMockMvc
 class AdminControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private CustomOidcUserService customOidcUserService;
 
     @MockitoBean
     private MovieSyncService movieSyncService;
@@ -54,6 +61,7 @@ class AdminControllerTest {
         RequestBuilder request = get("/api/v1/admin/movie");
         mockMvc.perform(request)
                 .andExpect(status().isUnauthorized());
+
     }
 
     @Test
